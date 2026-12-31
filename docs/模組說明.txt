@@ -1,0 +1,165 @@
+﻿MCC 模組（1.25.1）
+==================
+
+一個模組 = 一個 .mcm 檔。（.mcc 是世界檔，兩個不一樣）
+
+安裝：把 .mcm 放進這個 mods 資料夾，或直接把它拖到 mcc.exe 上。
+      雙擊 .mcm 也可以。
+      用拖的或雙擊安裝時，如果已經有同名的檔，舊的會留成 .old。
+開關：「選項 → 模組…」。新放進來的預設是啟用的（除非它寫了 "default_off": true）。
+改了啟用的模組後：
+  - 貼圖、音效、資料包、腳本：按「完成」就會重新載入（遊戲裡也可以打 /reload）
+  - 自訂的方塊 / 物品：要重開 MCC 才會出現（畫面上會提醒）
+
+Forge / Fabric 的 .jar 模組不能用：那是用 Java 寫的，MCC 是用 C 寫的，跑不了。
+要的話只能照著它的內容，用下面的方法重做一個。
+
+這裡有兩個範例，還沒打包的原始檔在 MCC 資料夾的「模組範例」裡：
+  example_mod.mcm   最簡單的：一個標籤、兩個配方、幾個指令
+  ruby_mod.mcm      1.25 的功能都用到：紅寶石礦、方塊、燈、鎬、劍、蘋果、魔杖。預設是關的，
+                    到「選項 → 模組…」打開再重開 MCC。進世界打 /ruby 會給你一套
+
+
+自己做模組
+----------
+先做成一個資料夾，直接放在 mods 裡就能跑，改了打 /reload 就看得到，做的時候很方便。
+做好之後再打包成 .mcm 給別人（用 MCCL 的「模組打包」）。
+同一個模組的資料夾和 .mcm 不要同時放：id 一樣，只會載入一個。
+
+資料夾的最外層要有 mcc.mod.json：
+   {
+       "id": "my_mod",              ← 只能用小寫英文、數字、底線；不能跟別的模組重複
+       "name": "我的模組",
+       "version": "1.0.0",
+       "description": "這個模組做什麼",
+       "authors": ["作者"],
+       "load_after": ["other_mod"],  ← 要排在這些模組後面載入（可以不寫）
+       "default_off": true,          ← 放進來先不要啟用（可以不寫）
+       "scripts": ["scripts/main.lua"]
+   }
+
+原版的資料包（.zip 或資料夾，裡面有 pack.mcmeta 和 data）也可以直接放進 mods，不用轉成 .mcm。
+
+資料夾長這樣（<ns> = 命名空間，通常就用模組的 id）：
+   my_mod\
+     mcc.mod.json
+     assets\<ns>\textures\block\*.png、item\*.png      自訂方塊 / 物品的貼圖
+     data\<ns>\mcc_block\*.json                        自訂方塊
+     data\<ns>\mcc_item\*.json                         自訂物品
+     data\<ns>\recipe\*.json                           配方（合成、燒煉）
+     data\<ns>\tags\item\*.json                        物品標籤
+     data\<ns>\loot_table\blocks\*.json                挖方塊掉什麼
+     data\<ns>\loot_table\entities\*.json              打生物掉什麼
+     data\<ns>\advancement\*.json                      進度
+     data\<ns>\function\*.mcfunction                   函式（一行一個指令）
+     data\minecraft\tags\function\load.json、tick.json   進世界時跑、每刻跑的函式
+     scripts\main.lua                                  腳本
+
+
+自訂方塊：data\<ns>\mcc_block\<名字>.json
+------------------------------------------
+只有 name 建議要寫，其他都可以省略。編號是 <ns>:<名字>，例如 /give ruby_mod:ruby_block
+   "name"           "紅寶石磚"，或 { "zh_tw": "紅寶石磚", "en_us": "Block of Ruby" }
+   "texture"        "<ns>:block/檔名"，或 { "side": …, "top": …, "bottom": … }；
+                    不寫就用 assets\<ns>\textures\block\<名字>.png。寫 "minecraft:block/…" 可以用原版的貼圖
+   "tint"           "#ff3048"：把貼圖染色（拿原版貼圖改顏色很方便）
+   "copy"           "diamond_ore"：硬度、聲音、工具…先照抄這個方塊，再改下面寫的
+   "render"         "glass"、"cutout"（有洞）、"plant"（草那種交叉）、"shiny"（會反射）、"leaves"
+   "light"          亮度 0~15
+   "hardness"       挖多久（石頭 1.5、鑽石磚 5、-1 = 挖不掉）
+   "sound"          "stone"：用哪個方塊的聲音
+   "tool"           "pickaxe" / "axe" / "shovel" / "hoe"
+   "tool_level"     "wood" / "stone" / "iron" / "diamond"：至少要這種工具才會掉東西
+   "requires_tool"  true / false
+   "drops"          "<ns>:ruby"，或 [{ "item": …, "min": 1, "max": 2 }]（最多 3 種）；要更複雜就寫戰利品表
+   "max_stack"      一疊幾個
+   "ore"            自然生成：{ "min_y": -40, "max_y": 40, "rarity": 1400, "deepslate": "<ns>:…", "dimension": "nether" }
+                    rarity 越大越少（1400 = 每個區塊大約 5 個）。只有新生成的區塊會有
+
+自訂物品：data\<ns>\mcc_item\<名字>.json
+----------------------------------------
+name、texture、tint、copy、max_stack 跟方塊一樣（貼圖在 textures\item\），另外：
+   "tool"           { "type": "pickaxe"、"axe"、"shovel"、"hoe"、"sword"、"shears", "level": "diamond", "speed": 9 }
+   "durability"     耐久
+   "attack_damage"  攻擊力（鑽石劍 7）
+   "attack_speed"   攻擊速度（劍 1.6）
+   "food"           { "nutrition": 8, "saturation": 12, "always": true, "seconds": 0.8 }
+
+全部模組加起來最多 128 種方塊、128 種物品、319 張貼圖。
+哪個名字用哪一格記在 mods\_ids.txt：不要刪，也不要自己改，世界要搬到別台電腦時一起帶過去。
+
+戰利品表、進度
+--------------
+寫法跟原版一樣。寫在 data\minecraft\loot_table\… 就會換掉原版的（例如 entities\zombie.json）。
+看得懂的條件：random_chance、random_chance_with_enchanted_bonus、match_tool（物品、附魔）、killed_by_player、
+  table_bonus、inverted、any_of、all_of、survives_explosion。其他條件一律當作成立。
+看得懂的函數：set_count、apply_bonus、enchanted_count_increase、limit_count、furnace_smelt。
+進度的觸發條件：inventory_changed、player_killed_entity、consume_item、placed_block、using_item、
+  changed_dimension、slept_in_bed、location、tick、impossible，還有 MCC 自己的 mcc_break_block（"block": …）。
+  獎勵：experience、loot、function。沒有樹狀圖，達成了會列在「進度 → 模組」。
+
+
+腳本（Lua 5.4）
+==============
+mcc.mod.json 的 "scripts" 寫要跑哪些檔；沒寫的話會跑 scripts\main.lua。
+每個模組有自己的環境，互相看不到。為了安全，腳本不能讀寫電腦上的檔案、不能開程式。
+跑太久（例如無限迴圈）會被停下來；同一個模組錯誤 20 次會整個停掉，/reload 可以重來。
+print(...) 會印到 console，不會出現在聊天欄。
+
+事件：mcc.on(事件, 函式)。標「可取消」的，函式回傳 false 就不會發生
+    "tick"                              每遊戲刻（一秒 20 次）
+    "join"                              進入世界
+    "block_break" (x, y, z, id)         玩家挖方塊之前        可取消
+    "block_place" (x, y, z, id)         玩家放方塊之前        可取消
+    "block_use"   (x, y, z, id)         對著方塊按右鍵        可取消
+    "item_use"    (id)                  拿著東西按右鍵        可取消
+    "entity_hurt" (生物, 傷害)           生物受傷              可取消
+    "entity_kill" (生物)                 生物死掉
+    "player_hurt" (傷害)                 玩家受傷              可取消
+    "death"、"respawn"                   玩家死掉、重生
+    "eat"         (id)                  吃完東西
+    "key"         (名字)                 按下按鍵："A"~"Z"、"0"~"9"、"F1"~"F12"、"SPACE"…
+    "chat"        (文字)                 在聊天欄打字          可取消
+    「生物」是 { id, type, x, y, z, health, distance }
+
+世界
+    mcc.get_block(x, y, z)               → 方塊 id、meta
+    mcc.set_block(x, y, z, id[, meta])   → 成功與否（"air" 可以清掉）
+    mcc.explode(x, y, z, 威力)            TNT 是 4
+    mcc.drop(id, 數量, x, y, z)           掉東西在地上
+    mcc.sound(名字[, x, y, z, 音量, 音高])  例如 mcc.sound("block.note_block.bell")
+    mcc.time()                           → 遊戲刻數
+    mcc.run(指令)                         執行指令，例如 mcc.run("time set day")
+生物
+    mcc.spawn(種類, x, y, z)              → 編號
+    mcc.entities([距離])                  → 附近生物的清單（預設 32 格）
+    mcc.entity(編號)                      → 生物，不在了是 nil
+    mcc.hurt_entity(編號, 傷害)  mcc.remove_entity(編號)
+    mcc.push_entity(編號, x, y, z)  mcc.move_entity(編號, x, y, z)
+玩家
+    mcc.player()                         → { x, y, z, yaw, pitch, health, food, dim, gamemode }
+    mcc.looking([距離])                   → 準心對著的：{ kind="block", id, x, y, z, nx, ny, nz }
+                                           或 { kind="entity", … }，沒有是 nil
+    mcc.teleport(x, y, z)  mcc.push(x, y, z)
+    mcc.hurt(量[, 死因])  mcc.heal(量)  mcc.set_food(量[, 飽和])  mcc.xp(點數)
+    mcc.effect(效果, 秒數[, 等級])         例如 mcc.effect("speed", 10, 2)
+    mcc.held()                           → 手上的物品 id、數量
+    mcc.give(id[, 數量])                  → 放不下的數量
+    mcc.count(id)  mcc.take(id[, 數量])   數一數、拿走（回傳真的拿走幾個）
+    mcc.advancement(id)                  直接達成一個模組的進度
+顯示
+    mcc.say(文字)  mcc.log(文字)          聊天欄 / 只印到 console
+    mcc.title(大字[, 小字])  mcc.actionbar(文字)
+其他
+    mcc.after(刻數, 函式)                  過一會兒再做（20 刻 = 1 秒）
+    mcc.save(名字, 值)  mcc.load(名字)     每個世界各自存（數字、文字、true/false）
+    mcc.command(名字, 函式[, 說明])        註冊指令 /名字；函式收到參數陣列，回傳字串就顯示出來
+    mcc.is_host()                        是不是單人或房主
+    mcc.mod_id  require("名字")            讀同一個模組裡的 scripts\名字.lua
+
+多人模式
+--------
+兩邊的模組要一樣（自訂方塊不一樣會連不進去）。腳本只在房主的電腦上跑，
+事件裡的「玩家」是房主；朋友按右鍵不會觸發 item_use、block_use。
+
+目前做不到的：自訂盔甲、自訂生物和模型、自訂介面、樓梯 / 半磚那種形狀的方塊。

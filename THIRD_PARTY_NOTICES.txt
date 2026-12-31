@@ -1,0 +1,91 @@
+﻿MCC 用到的開源程式庫
+====================
+下面這些都採用 MIT 授權，授權全文在最後。
+
+miniz — zip / zlib
+Copyright 2013-2014 RAD Game Tools and Valve Software
+Copyright 2010-2014 Rich Geldreich and Tenacious Software LLC
+
+stb_image, stb_vorbis — 圖片、音樂讀取（MIT 或公有領域，擇一）
+Copyright (c) 2017 Sean Barrett
+
+cgltf — VRM / glTF 模型
+Copyright (c) 2018-2021 Johannes Kuhlmann
+
+jsmn（包在 cgltf 裡） — JSON
+Copyright (c) 2010 Serge A. Zaitsev
+
+ufbx — FBX 動作（MIT 或公有領域，擇一）
+Copyright (c) 2020 Samuli Raivio
+
+Lua 5.4.7 — 模組腳本
+Copyright (C) 1994-2024 Lua.org, PUC-Rio.
+
+DirectX-Headers — Direct3D 12 標頭檔
+Copyright (c) Microsoft Corporation
+
+OpenXR 標頭檔 — VR（Apache-2.0 或 MIT，這裡採用 MIT）
+Copyright 2017-2026 The Khronos Group Inc.
+
+
+MIT License
+-----------
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+DirectX Shader Compiler 1.9.2602.17（dxcompiler.dll、dxil.dll，光線追蹤用）
+---------------------------------------------------------------------------
+Microsoft 的原始檔案，沒有修改過。來源：https://github.com/microsoft/DirectXShaderCompiler
+dxil.dll：(c) Microsoft Corporation. All rights reserved. 依 Microsoft 隨附的授權條款提供。
+dxcompiler.dll：LLVM Release License（University of Illinois/NCSA Open Source License）
+
+Copyright (c) 2003-2015 University of Illinois at Urbana-Champaign.
+All rights reserved.
+
+Developed by:
+
+    LLVM Team
+    University of Illinois at Urbana-Champaign
+    http://llvm.org
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal with
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
+of the Software, and to permit persons to whom the Software is furnished to do
+so, subject to the following conditions:
+
+    * Redistributions of source code must retain the above copyright notice,
+      this list of conditions and the following disclaimers.
+
+    * Redistributions in binary form must reproduce the above copyright notice,
+      this list of conditions and the following disclaimers in the
+      documentation and/or other materials provided with the distribution.
+
+    * Neither the names of the LLVM Team, University of Illinois at
+      Urbana-Champaign, nor the names of its contributors may be used to
+      endorse or promote products derived from this Software without specific
+      prior written permission.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL THE
+CONTRIBUTORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS WITH THE
+SOFTWARE.
